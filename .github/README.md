@@ -32,6 +32,7 @@ functionality, quick switching between different members.
 Insert the following code in the <\body> tag:
 
 ```
+<script src="~/scripts/impersonation.main.js" defer asp-append-version="true"></script>
 @await Html.PartialAsync("Umbraco.Community.MemberImpersonation/ImpersonationUI")
 ```
 
