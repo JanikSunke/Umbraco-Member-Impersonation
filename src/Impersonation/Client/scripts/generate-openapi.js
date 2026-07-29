@@ -36,7 +36,10 @@ fetch(swaggerUrl).then(async (response) => {
     output: process.argv[3] ?? 'src/api',
     plugins: [
       ...defaultPlugins,
-      '@hey-api/client-fetch',
+      {
+        name : '@hey-api/client-fetch',
+        baseUrl : false
+      },
       {
         name: '@hey-api/typescript',
         enums: 'typescript'
