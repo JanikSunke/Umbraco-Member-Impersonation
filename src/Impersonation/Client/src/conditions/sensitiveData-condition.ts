@@ -19,7 +19,7 @@ export class SensitiveDataCondition extends UmbConditionBase<SensitiveDataConfig
       const hasAccessToSensitiveData = collectionContext?.getHasAccessToSensitiveData()
       if (hasAccessToSensitiveData) {
         this.permitted = true;
-        args.onChange();
+        args.onChange(this.permitted);
       }
     });
   }

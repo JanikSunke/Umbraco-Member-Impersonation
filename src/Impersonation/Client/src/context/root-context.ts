@@ -1,22 +1,30 @@
 import {UmbContextBase} from '@umbraco-cms/backoffice/class-api';
-import {UmbContextToken} from "@umbraco-cms/backoffice/context-api";
+import {UmbContextToken, UmbContextMinimal} from "@umbraco-cms/backoffice/context-api";
 import {UmbBasicState} from "@umbraco-cms/backoffice/observable-api";
 import {RootDomains} from "../types/types.ts";
 import {DocumentService} from "../management-api";
 import {UmbControllerHost} from "@umbraco-cms/backoffice/controller-api";
-import {client} from "../impersonation-api/client.gen.ts";
 
 
-export class RootContext extends UmbContextBase<RootContext> {
-  token: () => Promise<string>
+export class RootContext extends UmbContextBase {
   #rootItems = new UmbBasicState({} as RootDomains[]);
   readonly rootItems = this.#rootItems.asObservable();
 
   constructor(host: UmbControllerHost) {
     super(host, ROOT_CONTEXT);
-    const config = client.getConfig();
-    this.token = config.auth as () => Promise<string>
+  }
+
+  hostConnected(): void {
+    super.hostConnected();
     this.fetch();
+  }
+
+  getHostElement(): Element {
+    return (this as any)._host.getHostElement();
+  }
+
+  destroy(): void {
+    super.destroy();
   }
 
   async fetch() {
@@ -31,9 +39,6 @@ export class RootContext extends UmbContextBase<RootContext> {
     const {response, data, error} = await DocumentService.getDocumentByIdDomains({
       path: {
         id: rootId
-      },
-      headers: {
-        Authorization: 'Bearer ' + await this.token()
       }
     });
 
@@ -47,11 +52,7 @@ export class RootContext extends UmbContextBase<RootContext> {
   }
 
   private async fetchRoot(): Promise<RootDomains[]> {
-    const {response, data, error} = await DocumentService.getTreeDocumentRoot({
-      headers: {
-        Authorization: 'Bearer ' + await this.token()
-      }
-    });
+    const {response, data, error} = await DocumentService.getTreeDocumentRoot({});
 
     if (response.ok) {
       if (data?.total && data.total > 0) {
@@ -65,7 +66,7 @@ export class RootContext extends UmbContextBase<RootContext> {
   }
 }
 
-export const ROOT_CONTEXT = new UmbContextToken<RootContext>(
+export const ROOT_CONTEXT = new UmbContextToken<UmbContextMinimal, RootContext>(
   "UmbWorkspaceContext",
   'RootContext',
 );

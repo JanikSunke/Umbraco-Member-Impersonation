@@ -14,7 +14,7 @@
     "@umbraco-ui/uui": "^1.14.2",
     "@umbraco-ui/uui-css": "^1.14.1",
     "cross-env": "^7.0.3",
-    "esbuild": "^0.23.0",
+    "esbuild": "^0.28.1",
     "lit": "^3.3.1",
     "npm-run-all": "^4.1.5"
   }
